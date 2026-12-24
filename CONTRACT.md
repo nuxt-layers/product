@@ -44,3 +44,25 @@ At most 200 selections; results in input order. Requires items:view except autho
 
 Conformance: verify authorised and denied scope, stale revision/expiry, missing/unknown facts, dependency outage, operation replay and conflicting key (where commands apply), minimised output, and independent mock behaviour. Production availability requires implementation and separate acceptance.
 
+
+
+## Pricing catalogue reference validation — product-query v1 (additive target)
+
+This is a server-only projection of the approved Product getItem/getRevision and validateSelection operations; no separate route, permission or product price authority. Preserve SubscriptionProductFacetV1 unchanged. Pricing only needs a current item/variant/unit reference, its allowed increment and usable status; it does not buy stock or configure Product. Use items:view or an actually public projection, and independently verify authority, precise item/variant, tenant, owner group, purpose and current Product revision. The receiving projection of this approved surface is:
+
+```ts
+export namespace ProductPricingFacetV1 {
+ type Scope = {installationId:string;tenantId:string;ownerGroupId:string}
+type Ref = {owner:string;type:string;id:string;scope:Scope;revision?:string}
+type Context = {scope:Scope;actor:Ref;authority:Ref;purpose:string;correlationId:string;deadline:string}
+type Result<T> = {status:'verified';value:T;revision:string;observedAt:string;validUntil:string}|{status:'refused'|'unknown'|'unavailable';code:string}
+ export type Offer = {ownerKind:string;id:string;offerKey?:string;revision?:string}
+ export interface Service {
+  validateOffer(c:Context,input:{offer:Offer;unit:string;quantity?:string}):Promise<Result<{
+   offer:Offer; unit:string; increment:string; valid:boolean; reasons:readonly string[]
+  }>>
+ }
+}
+```
+
+Resolve the actual Product-owned item or variant and requested published revision with getItem/getRevision; do not treat the seller offerKey as a Product identifier (retain it only as caller correlation). A unit must be a declared item unit with exact positive increment; a requested quantity is validated using validateSelection, never rounded or silently converted. Omit quantity for reference-only administration: validate the unit descriptor from Product's published definition without inventing a quantity or configured options; if a selectable variant needs more information, return a verified negative. A currently usable result includes the pinned Product revision in offer.revision, exact input unit and increment. A verified negative is not unavailable; on missing, private, stale, mismatched, retired, held, invalid or unverified reference do not establish a usable fact. Never disclose another tenant's item or internal product rules. Existing Pricing records and accepted terms are not rewritten by Product. Product does not call Pricing and no circular runtime dependency is introduced. Independent substitutes reproduce positive, negative, expired, cross-scope and outage results; production acceptance remains separate.
