@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "artefact": "product",
+  "requirements": [
+    {
+      "id": "product-database",
+      "kind": "database",
+      "port": "database",
+      "contract": "CONTRACT.md",
+      "compatibility": "PostgreSQL 18 with transactions, constraints, row-level security, a product schema, distinct migration and runtime roles, encrypted backup and tested restore within 15 minutes of data loss and 4 hours to restore",
+      "optional": false,
+      "failureBehavior": "Report not ready and refuse affected operations; no in-memory or file fallback"
+    },
+    {
+      "id": "product-time-assurance",
+      "kind": "time",
+      "port": "clock",
+      "contract": "CONTRACT.md",
+      "compatibility": "UTC source with qualified synchronisation evidence, supplied through the clock port",
+      "optional": false,
+      "failureBehavior": "Refuse writes, as-of-now answers and public reads; pinned revision reads continue marked time-unqualified; never invent time or assurance"
+    }
+  ]
+}

@@ -1,0 +1,422 @@
+{
+  "schemaVersion": "1",
+  "name": "@nuxt-layers/product",
+  "version": "0.1.0-target",
+  "classification": "domain",
+  "status": "target-contract",
+  "provides": [
+    {
+      "capability": "Product",
+      "contractVersion": "1",
+      "interfaces": [
+        "item-definition",
+        "product-revision",
+        "variant-configuration",
+        "engineering-bom",
+        "product-query",
+        "catalogue-management",
+        "product-proposals",
+        "product-exchange",
+        "product-events",
+        "product-report-source",
+        "product-discovery-source",
+        "product-privacy-custodian",
+        "product-settings",
+        "product-operations",
+        "product-http",
+        "product-errors",
+        "product-presentation",
+        "help-resources",
+        "internationalisation-resources"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "capability": "IamIntegration",
+      "contractVersion": "1",
+      "optional": false,
+      "interfaces": [
+        "caller-resolution",
+        "access-decision-port"
+      ],
+      "purpose": "Trusted caller and access decision shapes behind protected operations. Protected operations refuse; public reads continue."
+    },
+    {
+      "capability": "Authentication",
+      "contractVersion": "^2",
+      "optional": false,
+      "interfaces": [
+        "authentication-assertion"
+      ],
+      "purpose": "Server-verified caller behind protected HTTP and screens. Protected operations refuse; public reads continue."
+    },
+    {
+      "capability": "Authorisation",
+      "contractVersion": "5",
+      "optional": false,
+      "interfaces": [
+        "access-decision",
+        "access-scope-query"
+      ],
+      "purpose": "Permission decisions and list access scope. Protected operations refuse."
+    },
+    {
+      "capability": "Identity",
+      "contractVersion": "^2",
+      "optional": false,
+      "interfaces": [
+        "standing-query"
+      ],
+      "purpose": "Tenant and group standing. Changes and new disclosure refuse."
+    },
+    {
+      "capability": "Clock",
+      "contractVersion": "1",
+      "optional": false,
+      "interfaces": [
+        "current-time",
+        "temporal-validation"
+      ],
+      "purpose": "UTC instants and effectivity. Writes and as-of-now answers refuse."
+    },
+    {
+      "capability": "Configuration",
+      "contractVersion": "2",
+      "optional": false,
+      "interfaces": [
+        "setting-declaration",
+        "effective-settings"
+      ],
+      "purpose": "Product settings. Affected features are not ready."
+    },
+    {
+      "capability": "UUIDGenerator",
+      "contractVersion": "1",
+      "optional": false,
+      "interfaces": [
+        "generate-uuid",
+        "validate-uuid"
+      ],
+      "purpose": "Identifiers for new records. Allocation refuses."
+    },
+    {
+      "capability": "Cryptographic",
+      "contractVersion": "1",
+      "optional": false,
+      "interfaces": [
+        "content-digests"
+      ],
+      "purpose": "Revision digests and configuration keys. New records and approvals refuse."
+    },
+    {
+      "capability": "ErrorNormalisation",
+      "contractVersion": "1",
+      "optional": false,
+      "interfaces": [
+        "normalise-error"
+      ],
+      "purpose": "Error catalogue and safe HTTP errors."
+    },
+    {
+      "capability": "Audit",
+      "contractVersion": "1",
+      "optional": false,
+      "interfaces": [
+        "evidence-intake"
+      ],
+      "purpose": "Evidence of consequential changes. High and critical changes refuse."
+    },
+    {
+      "capability": "Media",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "media-reference-admission",
+        "media-delivery"
+      ],
+      "purpose": "Images and documents. HTTPS links only."
+    },
+    {
+      "capability": "Workflow",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "approval-outcome"
+      ],
+      "purpose": "Approval procedures. Approvals that need one are held."
+    },
+    {
+      "capability": "IntegrationsService",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "connection-management",
+        "provider-operation"
+      ],
+      "purpose": "External sources and publication. Deliveries and publications wait."
+    },
+    {
+      "capability": "MessageQueue",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "message-handoff"
+      ],
+      "purpose": "Event delivery. Events stay in the outbox."
+    },
+    {
+      "capability": "Scheduler",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "schedule-registration"
+      ],
+      "purpose": "Unattended due work. The host runs the tasks."
+    },
+    {
+      "capability": "Metadata",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "classification-assignment"
+      ],
+      "purpose": "Shared vocabulary terms. New term assignments are unavailable."
+    },
+    {
+      "capability": "Localisation",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "translation-request"
+      ],
+      "purpose": "Assisted translation. Editors enter translations."
+    },
+    {
+      "capability": "LegalCompliance",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "qualified-constraint",
+        "hold-instruction"
+      ],
+      "purpose": "Regulated publication, retention and holds. Affected actions are held."
+    },
+    {
+      "capability": "Privacy",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "disclosure-constraint",
+        "retention-coordination"
+      ],
+      "purpose": "Disclosure, retention and rights coordination. Affected actions are held."
+    },
+    {
+      "capability": "Export",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "render-document"
+      ],
+      "purpose": "Datasheets. Structured export remains."
+    },
+    {
+      "capability": "Notifications",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "notice-intake"
+      ],
+      "purpose": "Notices. Queues show the work."
+    },
+    {
+      "capability": "Caching",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "cache-read",
+        "cache-write",
+        "cache-invalidation"
+      ],
+      "purpose": "Immutable revision and public projection caching. Reads use the database."
+    },
+    {
+      "capability": "Logging",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "diagnostic-intake"
+      ],
+      "purpose": "Diagnostics. Product continues."
+    },
+    {
+      "capability": "Observability",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "signal-intake"
+      ],
+      "purpose": "Operational signals. Product continues."
+    },
+    {
+      "capability": "UI",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "component-library"
+      ],
+      "purpose": "Screens and components. Headless operation is unaffected."
+    },
+    {
+      "capability": "SemanticPresentationTheme",
+      "contractVersion": "1",
+      "optional": true,
+      "interfaces": [
+        "effective-theme"
+      ],
+      "purpose": "Theme tokens for screens. Headless operation is unaffected."
+    }
+  ],
+  "publicExports": [
+    ".",
+    "./contracts",
+    "./client",
+    "./adapters",
+    "./testing"
+  ],
+  "ports": [
+    {
+      "port": "database",
+      "optional": false,
+      "purpose": "PostgreSQL pool and runtime role for the product schema"
+    },
+    {
+      "port": "register",
+      "optional": false,
+      "purpose": "Registration of Product's definitions with providers"
+    },
+    {
+      "port": "resolveCaller",
+      "optional": true,
+      "purpose": "Trusted caller for HTTP and screens"
+    },
+    {
+      "port": "decide",
+      "optional": false,
+      "purpose": "Permission decision"
+    },
+    {
+      "port": "accessScope",
+      "optional": false,
+      "purpose": "Catalogues visible for a permission"
+    },
+    {
+      "port": "standing",
+      "optional": false,
+      "purpose": "Tenant and group standing"
+    },
+    {
+      "port": "clock",
+      "optional": false,
+      "purpose": "UTC time and its assurance"
+    },
+    {
+      "port": "uuid",
+      "optional": false,
+      "purpose": "Identifier generation"
+    },
+    {
+      "port": "digests",
+      "optional": false,
+      "purpose": "SHA-256 digests"
+    },
+    {
+      "port": "configuration",
+      "optional": false,
+      "purpose": "Effective settings"
+    },
+    {
+      "port": "audit",
+      "optional": false,
+      "purpose": "Evidence submission and reconciliation"
+    },
+    {
+      "port": "media",
+      "optional": true,
+      "purpose": "Media references and delivery"
+    },
+    {
+      "port": "workflow",
+      "optional": true,
+      "purpose": "Approval outcomes"
+    },
+    {
+      "port": "integrations",
+      "optional": true,
+      "purpose": "External provider operations"
+    },
+    {
+      "port": "events",
+      "optional": true,
+      "purpose": "Event custody"
+    },
+    {
+      "port": "scheduler",
+      "optional": true,
+      "purpose": "Schedule registration"
+    },
+    {
+      "port": "metadata",
+      "optional": true,
+      "purpose": "Vocabulary term validation"
+    },
+    {
+      "port": "localisation",
+      "optional": true,
+      "purpose": "Translation requests"
+    },
+    {
+      "port": "constraints",
+      "optional": true,
+      "purpose": "Legal and privacy constraints"
+    },
+    {
+      "port": "render",
+      "optional": true,
+      "purpose": "Datasheet generation"
+    },
+    {
+      "port": "notices",
+      "optional": true,
+      "purpose": "Notice intake"
+    },
+    {
+      "port": "cache",
+      "optional": true,
+      "purpose": "Immutable and public projection cache"
+    },
+    {
+      "port": "diagnostics",
+      "optional": true,
+      "purpose": "Diagnostic records"
+    },
+    {
+      "port": "signals",
+      "optional": true,
+      "purpose": "Operational signals"
+    },
+    {
+      "port": "verifyServiceRef",
+      "optional": true,
+      "purpose": "Verification of service references passed to the consumer facets"
+    }
+  ],
+  "integration": {
+    "compose": "composeProduct",
+    "nuxtLayer": "@nuxt-layers/product",
+    "httpBase": "/api/product/v1",
+    "presentationBase": "/products",
+    "testSubstitute": "createProductSubstitute"
+  }
+}
