@@ -286,14 +286,14 @@ export interface ProviderSet {   // each value is that provider's composed publi
 
 ### 3.3 Provider bindings
 
-`Product` is the consumer in every row. Each provider owns the information it returns; Product stores only the reference and revision it relied on. Contract versions are those declared in [capability.json](capability.json).
+`Product` is the consumer in every row. Each provider owns the information it returns; Product stores only the reference and revision it relied on. Contract versions are those declared in [capability.json](capability.json): the latest published contract of each provider, which for Authentication and Identity is their version 2 target.
 
 | Port | Published provider operation | Mapping and qualification |
 |---|---|---|
-| `resolveCaller` | IAM Integration `resolveCaller`, built on Authentication's assertion | Used unchanged. `null` is a positively unauthenticated visitor; a provider failure is not anonymity |
+| `resolveCaller` | IAM Integration `resolveCaller` (`caller-resolution`), built on Authentication's assertion | Used unchanged. `null` is a positively unauthenticated visitor; a provider failure is not anonymity |
 | `decide` | Authorisation `requireAuthorisation` / `authorise` | Permission names are Authorisation `resource:action` names (§5). `step-up` sets `stepUp`; `deny` and `unavailable` are never allowed |
 | `accessScope` | Authorisation `listAuthorisationVisibleGroups` (`access-scope-query`) | Applied before records are selected, counted or paged |
-| `standing` | Identity standing query, `consistency: 'strong'` | A suspended or closed tenant or group stops writes, new shares and public reads |
+| `standing` | Identity `getIdentityDirectoryQuery` `group` and `tenant`, `consistency: 'strong'`; `personal` when `personalOf` is set. Actor standing uses the standing query | A suspended or closed tenant or group stops writes, new shares and public reads |
 | `clock` | Clock `now()`, plus host evidence from the infrastructure UTC assurance | A reading alone is not assurance; `quality` other than `qualified` refuses time-dependent work |
 | `uuid` | UUID Generator `generateUuid(7)` | Accept only a successful result of the requested version; otherwise refuse the allocation and never fabricate an identifier |
 | `digests` | Cryptographic digest, profile `sha256-v1` | Over RFC 8785 canonical JSON; lower-case hexadecimal |
@@ -438,7 +438,7 @@ export interface Item extends InCatalogue {
   kind: ItemKind; form: ItemForm; state: ItemState
   familyId?: Id; axisValues?: Readonly<Record<Code, string>>
   categoryId?: Id; categoryIds: readonly Id[]; templateId?: Id
-  replacementItemId?: Id; mergedInto?: Id; splitInto?: readonly Id[]
+  replacementItemId?: Id; mergedInto?: Id; mergeId?: Id; splitInto?: readonly Id[]
   linkId?: Id                                     // present for a linked item
 }
 
@@ -505,7 +505,7 @@ export interface Draft { item: Item; revision: ContentRevision; findings: readon
 export type IdentifierScheme = 'gtin' | 'sku' | 'mpn' | 'source' | 'internal' | `catalogue:${string}`
 export interface Identifier extends InCatalogue { itemId: Id; packagingCode?: Code; scheme: IdentifierScheme; value: string
   normalisedValue: string; qualifier?: string; assignedAt: Instant; retiredAt?: Instant; alias: boolean }
-export interface CatalogueScheme { code: Code; name: string; characters: 'digits' | 'alphanumeric' | 'printable'; length: number; unique: boolean }
+export interface CatalogueScheme extends InCatalogue { code: Code; name: string; characters: 'digits' | 'alphanumeric' | 'printable'; length: number; unique: boolean }
 
 export interface Translation extends InCatalogue { revisionId: Id; locale: Locale; name: string; shortDescription?: string
   longDescription?: string; alternativeText?: Readonly<Record<string, string>>   // keyed by media order
@@ -695,6 +695,7 @@ export interface ProductService {
   saveCategory(c: Context, i: Command & { catalogueId: Id; categoryId: Id | null; expectedRevision?: RecordRevision; code: Code; name: string; parentId: Id | null }): W<Category>
   saveAttributeDefinition(c: Context, i: Command & { catalogueId: Id; attributeId: Id | null; expectedRevision?: RecordRevision; definition: Omit<AttributeDefinition, keyof InCatalogue | 'state'> }): W<AttributeDefinition>
   saveItemTemplate(c: Context, i: Command & { catalogueId: Id; templateId: Id | null; expectedRevision?: RecordRevision; template: Omit<ItemTemplate, keyof InCatalogue | 'state'> }): W<ItemTemplate>
+  saveIdentifierScheme(c: Context, i: Command & { catalogueId: Id; schemeId: Id | null; expectedRevision?: RecordRevision; scheme: Omit<CatalogueScheme, keyof InCatalogue> }): W<CatalogueScheme>
   retireElement(c: Context, i: Change & { catalogueId: Id; elementId: Id }): W<{ elementId: Id }>
 
   // items and revisions
@@ -777,6 +778,7 @@ export interface ProductService {
 
   // exchange and external sources
   previewImport(c: Context, i: ImportInput): W<ImportPreview>
+  getImport(c: Context, i: PageInput & { importId: Id }): R<ImportPreview>
   applyImport(c: Context, i: Command & { importId: Id }): W<Job>
   startExport(c: Context, i: ExportInput): W<Job>
   downloadExport(c: Context, i: { jobId: Id }): R<{ mediaType: string; filename: string; bytes: Uint8Array; digest: string }>
@@ -830,7 +832,7 @@ Paths are relative to `/api/product/v1`. Direct and HTTP calls enforce identical
 | `offerTransfer`; `acceptTransfer` | POST `/catalogues/:catalogueId/transfers`; POST `/transfers/:transferId/acceptance` | `catalogues:manage` in source; in target |
 | `listTransfers`; `declineTransfer`; `cancelTransfer` | GET `/transfers`; POST `/transfers/:transferId/decline`; `…/cancellation` | `catalogues:manage` |
 | `listStructureElements` | GET `/catalogues/:catalogueId/schema` | `catalogues:view` |
-| `saveCategory`; `saveAttributeDefinition`; `saveItemTemplate`; `retireElement` | PUT `/catalogues/:catalogueId/categories/:categoryId`, `…/attributes/:attributeId`, `…/templates/:templateId`; POST `…/schema/:elementId/retirement`. `:…Id` of `new` creates | `catalogues:manage` |
+| `saveCategory`; `saveAttributeDefinition`; `saveItemTemplate`; `saveIdentifierScheme`; `retireElement` | PUT `/catalogues/:catalogueId/categories/:categoryId`, `…/attributes/:attributeId`, `…/templates/:templateId`, `…/identifier-schemes/:schemeId`; POST `…/schema/:elementId/retirement`. `:…Id` of `new` creates | `catalogues:manage` |
 | `getDraft`; `listPendingDrafts` | GET `/items/:itemId/draft`; `/reviews` | `items:view`; engineering content also `engineering:view` |
 | `listItems` | GET `/items` | `items:view`; none for public |
 | `getItem`; `getRevision` | GET `/items/:itemId`; `/items/:itemId/revisions/:revisionId` | `items:view`; none for public |
@@ -864,6 +866,7 @@ Paths are relative to `/api/product/v1`. Direct and HTTP calls enforce identical
 | `listProposals`; `getProposal` | GET `/proposals`; `/proposals/:proposalId` | `proposals:decide`, or own with `proposals:submit` |
 | `decideProposal` | POST `/proposals/:proposalId/decision` | `proposals:decide` |
 | `previewImport`; `applyImport` | POST `/imports` (multipart: `file`, `request` JSON); POST `/imports/:importId/application` | `exchange:import` and `items:edit` |
+| `getImport` | GET `/imports/:importId` | `exchange:import` |
 | `startExport`; `downloadExport` | POST `/exports`; GET `/exports/:jobId/content` | `exchange:export` and view of each selected content |
 | `listJobs`; `getJob`; `cancelJob` | GET `/jobs`; `/jobs/:jobId`; POST `/jobs/:jobId/cancellation` | The originating permission |
 | `listSources`; `saveSource`; `changeAuthority`; `publishToSource` | GET `/sources`; PUT `/sources/:sourceId` (`new` creates); POST `…/authority`; `…/publications` | `sources:manage`; authority also `items:approve` |
@@ -878,11 +881,22 @@ Paths are relative to `/api/product/v1`. Direct and HTTP calls enforce identical
 
 - The body is the operation input as JSON (`application/json`), less path parameters; `expectedRevision` travels as `If-Match` and `idempotencyKey` as `Idempotency-Key`. GET inputs are query parameters; repeated names form arrays; `attributes` is `code:operator:value`. Unknown, duplicated or conflicting fields are refused. Request bodies are at most 2 MiB (10 MiB for imports).
 - The response body is the same `ReadResult` or `CommandResult`; bytes fields are base64 in JSON, and `downloadExport` returns the file itself with `Content-Disposition` and a `Digest` header. Single-record reads carry `ETag` equal to `revision`.
+- A request without sign-in names whose public catalogues it reads with the query parameters `tenantId` and `ownerGroupId`, on GET and POST alike. They select and confer nothing; without both the answer is `scope-invalid`. A signed-in caller who sends a pair other than their own scope is refused.
 - Status: 200 reads and committed changes, 201 committed creation, 202 jobs and `pending`, 503 `unknown`, otherwise the status in §4.8. Failures carry Problem Details (`application/problem+json`) from Error Normalisation with the `ProductError` members.
 - Responses are `Cache-Control: no-store`, except public reads, which use `public, max-age=<product.public-maximum-age-seconds>`.
 - Public routes return only public fields: kind, form, name, descriptions, brand, `public` attributes, units, packaging, dimensions, mass, handling, GTIN, MPN and SKU, media admitted for a public audience, public claims with their state, public hold notices, and bundle or kit components that are themselves public. Scope is reduced to the opaque identifiers needed to form a reference; change provenance, internal and engineering attributes, eBOMs, responsible-party contacts, sources and links are never returned. Protected routes derive the caller and scope on the server; the host selects the acting group, and no header or body supplies authority. Cross-site requests that change state are refused.
 
-`createProductClient({ baseUrl, fetch, headers? })` and `useProduct()` expose the HTTP-mapped names with the same inputs and outputs. A transport failure returns `dependency-unavailable` for a read and `outcome: 'unknown'` for a command, which keeps its key for reconciliation.
+```ts
+export type ServerOnlyOperation = 'runDueWork' | 'relayOutbox' | 'readDiscoverySnapshot' | 'readDiscoveryChanges' | 'readCustodyDeclaration' | 'applyRightsAction'
+export type ProductClient = {
+  [K in Exclude<keyof ProductService, ServerOnlyOperation>]: ProductService[K] extends (c: Context, i: infer I) => infer O ? (i: I) => O : never
+}
+export declare function createProductClient(o: { baseUrl: string; fetch: typeof fetch; headers?: () => Record<string, string>
+  publicScope?: { tenantId: string; ownerGroupId: string } }): ProductClient
+export declare function useProduct(): ProductClient
+```
+
+The client exposes the HTTP-mapped operations with the same inputs and outputs; `publicScope` sends the public query parameters. A transport failure returns `dependency-unavailable` for a read and `outcome: 'unknown'` for a command, which keeps its key for reconciliation.
 
 ### 4.6 Behaviour
 
@@ -911,6 +925,8 @@ Any other transition returns `invalid-transition`.
 - `decideRevision` approves exactly the `contentDigest` reviewed; a change returns the revision to `draft`. It needs the independence, assurance, engineering permission and procedure that apply, and every pinned component approved, visible and not withdrawn.
 - Required translations, units, identifiers, template attributes and structure rules are validated at submission and again at approval.
 
+**Match cases.** `matchItem` only reads. A case is opened when a proposal, import row or source delivery matches ambiguously, conflicts or finds only strong or possible candidates; `resolveMatchCase` closes it. A merged item carries `mergeId`, which `reverseMerge` takes.
+
 **Variants and configuration.** A `family` is not usable without a configuration model. A variant has one family and a unique axis combination, pins one family revision, inherits its facts and overrides only `variableFields`. Approving a family revision issues a successor for each active variant for the same instant; one whose overrides no longer validate, or with its own scheduled revision, is reported in `Impact.variants` and keeps its pin. Open variant drafts are rebased and revalidated. Configuration evaluation is deterministic. `configurationKey` is the SHA-256 digest of the RFC 8785 canonical JSON `{"revisionId":…,"selections":{…}}` with defaults applied; identical effective selections give the same key. Publication refuses defaults that break a rule and reports unreachable values; beyond 10,000 evaluated states the revision is `reachabilityUnverified` and each selection is still checked when used.
 
 **Structures.** eBOM is design intent only; a virtual bundle is never stocked; a prepacked kit is stockable and only Inventory records assembly. Direct, indirect, substitute and concurrent cycles are refused transactionally with `structure-cycle`; depth, line and node bounds apply. A structure following `effective` components is rechecked when a referenced item gains a revision. Expansion multiplies quantities exactly, applies line effectivity and `appliesWhen` against the selections, and reports hidden lines as `restricted` and unavailable ones as `unresolved`; it never omits them. Expansion over 5,000 nodes runs as a job. `whereUsed` reports further uses only as `restricted`, without counts.
@@ -938,7 +954,7 @@ Consumers call Product; Product calls no consumer and gains no dependency on one
 | Consumer | Uses | Mapping into the consumer's own receiving port |
 |---|---|---|
 | Shopping Basket (`ProductPort.validate`) | `validateSelection` | `status` `current` when usable and verified, `changed` or `withdrawn` from reasons, `unavailable`/`unknown` from failures; `configurationKey` and `increment`, `maximum` from `pinned` and `descriptor`; `label` from `descriptor.name`; `sourceRevision` from `pinned.revisionId`. Basket chooses `availabilitySource` from `descriptor.kind` and `classification`; Product states no availability |
-| Inventory (`products.describe`) | `resolveReferences`, `validateSelection` with quantity `1` in the base unit | `product`, `baseUnit`, `unitConversions` (factor, source = the pinned reference), `tracking` (`none` → `bulk`), `classification`, `expiryTracked` → `expiryRequired`, `bundle.components`, `holds`, `validUntil` |
+| Inventory (`products.describe`) | `resolveReferences`, `validateSelection` with quantity `1` in the base unit | `product`, `baseUnit`, `unitConversions` (factor, source = the pinned reference), `tracking` (`none` → `bulk`), `classification`, `expiryTracked` → `expiryRequired`, `bundle.components`, `holds`, `validUntil`. Inventory accepts at most 6 fraction digits where Product allows 9: an item whose increment or factor needs more is unsupported there and is refused, never rounded |
 | Pricing (`product`) | `facets.pricing` | §4.7.2 |
 | Subscription (`product`) | `facets.subscription` | §4.7.1 |
 | Checkout (`eligibility`, kind `item`) | `validateSelection` | `eligible` = `usable`; evidence = `pinned`; `validUntil` |
@@ -1078,11 +1094,39 @@ export interface ProductSources {
   privacy: PrivacySourceOwnerPort        // coverage, request, outcome, reconcile
   mediaReferences: MediaReferenceSource  // verify: present | absent | unknown for a reservation
   translations: LocalisationSourceOwnerPort   // authoriseSource, readSource, acceptCandidate (as a draft translation)
+  federation(collection: Code): FederationExchangeV1.SourceContribution   // below
   eventClaims: { verifyCommitted(eventId: Id): Promise<boolean>; checkpoint(eventId: Id, custodyRef: string): Promise<'confirmed' | 'unknown'> }
 }
 ```
 
 `SearchSourceProvider`, `ReportSource`, `MediaReferenceSource` and the two `SourceOwnerPort` shapes are those published by Search, Reporting, Media, Privacy and Localisation. Product declares structurally identical types of its own, so none of these providers is a package dependency. Discovery publishes only approved, effective, explicitly permitted fields; withdrawals, holds, retirement and narrowed access are published at once, and opening a result rechecks Product. Drafts and engineering content are never contributed. `DiscoveryRecord` is also the publication projection a host may supply to Federation. A source that cannot answer reports unavailable or partial, never empty.
+
+### 4.11 Federation projection
+
+`FederationExchangeV1` is the facet namespace Federation publishes; Product declares a structurally identical type.
+
+Federation is optional and never a runtime dependency of Product. `runtime.sources.federation(collection)` implements Federation's source contribution (`readReleasedProjection`, `readSourceSnapshot`) from current authority, and `relayFederation` in `./adapters` publishes changes. Only discovery records whose audience is `public` are released.
+
+```ts
+export declare const PRODUCT_FEDERATION_SCHEMA: {
+  typeId: 'product.item'; owner: 'product'; schemaDigest: string
+  fields: readonly ['kind', 'title', 'summary', 'keywords', 'identifiers']
+}
+export declare function relayFederation(runtime: ProductRuntime, federation: FederationExchangeV1.SourceService,
+  i: { context: FederationExchangeV1.Context; collection: Code; after: string
+    canonicalUri(itemId: Id): string }): Promise<{ cursor: string; published: number; complete: boolean }>
+```
+
+| Federation member | Product value |
+|---|---|
+| `item`; `sourceRevision`; `language` | Item identifier; `DiscoveryRecord.revision`; its locale |
+| `fields` | `kind`, `title`, `summary`, `keywords`, `identifiers`, as in `DiscoveryRecord` |
+| `canonicalUri` | Supplied by the host, which owns public pages |
+| `expiresAt` | 24 hours after the answer was qualified |
+| `provenance` | `[{ owner: 'product', type: 'item', id, revision }]` |
+| Withdrawal `reason` | `withdrawn` |
+
+`sourceChangeId` is derived from the item and revision, so a repeated relay is idempotent. The host runs `relayFederation` as a task and keeps the returned cursor. A record that cannot be confirmed as currently released is not published.
 
 ## 5. Permissions
 

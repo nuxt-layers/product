@@ -33,8 +33,18 @@
   ],
   "requires": [
     {
-      "capability": "Authentication",
+      "capability": "IamIntegration",
       "contractVersion": "1",
+      "optional": false,
+      "interfaces": [
+        "caller-resolution",
+        "access-decision-port"
+      ],
+      "purpose": "Trusted caller and access decision shapes behind protected operations. Protected operations refuse; public reads continue."
+    },
+    {
+      "capability": "Authentication",
+      "contractVersion": "^2",
       "optional": false,
       "interfaces": [
         "authentication-assertion"
@@ -53,7 +63,7 @@
     },
     {
       "capability": "Identity",
-      "contractVersion": "1",
+      "contractVersion": "^2",
       "optional": false,
       "interfaces": [
         "standing-query"
