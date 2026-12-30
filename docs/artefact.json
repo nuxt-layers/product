@@ -1,0 +1,561 @@
+{
+  "schemaVersion": 1,
+  "profile": "conceptual",
+  "id": "product",
+  "name": "Product",
+  "description": "Owns catalogues, item identities, specifications, variants, units, identifiers, engineering BOMs, bundle and kit definitions, claims, holds, proposals and immutable revisions, independently of stock and commercial offers.",
+  "kind": "capability",
+  "subtype": "service",
+  "classification": "domain",
+  "ownership": "domain",
+  "designRecord": "docs/capabilities/product/capability-record.md",
+  "provides": [
+    {
+      "id": "item-definition",
+      "type": "service",
+      "description": "Catalogue items, variants, identifiers, units, matching, merge and split."
+    },
+    {
+      "id": "product-revision",
+      "type": "service",
+      "description": "Drafting, approval, effectivity, withdrawal, retirement and pinned historical revisions."
+    },
+    {
+      "id": "variant-configuration",
+      "type": "service",
+      "description": "Variant generation, configuration evaluation and selection validation."
+    },
+    {
+      "id": "engineering-bom",
+      "type": "service",
+      "description": "Engineering BOM, bundle and kit structures, expansion and where-used."
+    },
+    {
+      "id": "product-query",
+      "type": "query",
+      "description": "Authorised and public resolution, listing, history, conversion and selection validation."
+    },
+    {
+      "id": "catalogue-management",
+      "type": "service",
+      "description": "Catalogues, categories, attributes, templates, sharing, links, claims, holds and translations."
+    },
+    {
+      "id": "product-proposals",
+      "type": "service",
+      "description": "Attributed proposals and match cases from external parties and consumers."
+    },
+    {
+      "id": "product-exchange",
+      "type": "service",
+      "description": "Import, export, external source deliveries and publication."
+    },
+    {
+      "id": "product-events",
+      "type": "event",
+      "description": "Committed product facts."
+    },
+    {
+      "id": "product-report-source",
+      "type": "data",
+      "description": "Scoped catalogue measures."
+    },
+    {
+      "id": "product-discovery-source",
+      "type": "data",
+      "description": "Authorised discovery projection with snapshots, changes and withdrawal."
+    },
+    {
+      "id": "product-privacy-custodian",
+      "type": "service",
+      "description": "Declared custody and authorised rights actions."
+    },
+    {
+      "id": "product-settings",
+      "type": "configuration",
+      "description": "Owned setting declarations."
+    },
+    {
+      "id": "product-operations",
+      "type": "service",
+      "description": "Receipts, jobs, exceptions, due work, disposition, health and readiness."
+    },
+    {
+      "id": "product-http",
+      "type": "http-api",
+      "description": "Authorised transport mapping of the typed operations."
+    },
+    {
+      "id": "product-errors",
+      "type": "errors",
+      "description": "Stable error definitions."
+    },
+    {
+      "id": "product-presentation",
+      "type": "presentation",
+      "description": "Optional catalogue screens and embeddable components."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native Product help topics."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Product interface messages."
+    }
+  ],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "scope": "protected operations",
+      "rationale": "Access decision shape bound to protected operations."
+    },
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "scope": "protected operations",
+      "rationale": "Trusted caller behind protected operations."
+    },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "scope": "protected operations",
+      "rationale": "Trusted caller, service identity and assurance."
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "scope": "protected operations",
+      "rationale": "Scoped permission decisions."
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-scope-query",
+      "optional": false,
+      "scope": "protected operations",
+      "rationale": "Permitted scope before lists and searches."
+    },
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "scope": "scope, sharing and transfer",
+      "rationale": "Group and tenant standing."
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Effectivity, expiry and timestamps."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Qualified time."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Declare owned settings."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Validated limits and behaviour."
+    },
+    {
+      "id": "random-signature",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Record identifiers."
+    },
+    {
+      "id": "random-signature",
+      "interface": "validate-uuid",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Identifier validation."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Approval, configuration and export digests."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Safe error representation."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "durable modes",
+      "rationale": "Accountable catalogue evidence."
+    },
+    {
+      "id": "media",
+      "interface": "media-reference-admission",
+      "optional": true,
+      "scope": "stored files",
+      "rationale": "Admit stored file references.",
+      "absenceMode": "HTTPS links only."
+    },
+    {
+      "id": "media",
+      "interface": "media-delivery",
+      "optional": true,
+      "scope": "stored files",
+      "rationale": "Authorised file delivery.",
+      "absenceMode": "Stored files are shown as unavailable."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "governed approval",
+      "rationale": "Configured approval procedures.",
+      "absenceMode": "Affected approval is held."
+    },
+    {
+      "id": "integrations",
+      "interface": "connection-management",
+      "optional": true,
+      "scope": "external sources",
+      "rationale": "External source connections.",
+      "absenceMode": "Local catalogue only."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "external sources",
+      "rationale": "External source exchange.",
+      "absenceMode": "Deliveries and publication wait."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "event delivery",
+      "rationale": "Relay committed events.",
+      "absenceMode": "Outbox retained; consumers query changes."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "scope": "unattended due work",
+      "rationale": "Trigger due work.",
+      "absenceMode": "Host invokes due work."
+    },
+    {
+      "id": "metadata",
+      "interface": "classification-assignment",
+      "optional": true,
+      "scope": "shared classification",
+      "rationale": "Shared vocabulary terms.",
+      "absenceMode": "Local categories and attributes only."
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-request",
+      "optional": true,
+      "scope": "translation coordination",
+      "rationale": "Coordinated translation.",
+      "absenceMode": "Editors enter translations."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "scope": "regulated publication and retention",
+      "rationale": "Qualified jurisdictional constraints.",
+      "absenceMode": "Affected publication or disposal is held."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": true,
+      "scope": "preservation",
+      "rationale": "Preservation instructions.",
+      "absenceMode": "Affected disposal is held."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "scope": "coordinated privacy handling",
+      "rationale": "Purpose and disclosure limits.",
+      "absenceMode": "Native authorised restrictions only."
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": true,
+      "scope": "coordinated privacy handling",
+      "rationale": "Rights and retention coordination.",
+      "absenceMode": "Native disposition; coordination pending."
+    },
+    {
+      "id": "export",
+      "interface": "render-document",
+      "optional": true,
+      "scope": "document rendering",
+      "rationale": "Datasheet documents.",
+      "absenceMode": "JSON, CSV and screen views only."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "notices",
+      "rationale": "Review and update notices.",
+      "absenceMode": "Queues show outstanding work."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "scope": "acceleration",
+      "rationale": "Accelerate immutable and public reads.",
+      "absenceMode": "Read the store."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "scope": "acceleration",
+      "rationale": "Accelerate immutable and public reads.",
+      "absenceMode": "Read the store."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-invalidation",
+      "optional": true,
+      "scope": "acceleration",
+      "rationale": "Accelerate immutable and public reads.",
+      "absenceMode": "Read the store."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "scope": "diagnostics",
+      "rationale": "Safe diagnostics.",
+      "absenceMode": "Product continues."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "monitoring",
+      "rationale": "Operational signals.",
+      "absenceMode": "Product continues."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "presentation",
+      "rationale": "Shared components.",
+      "absenceMode": "Headless only."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "presentation",
+      "rationale": "Theme tokens.",
+      "absenceMode": "Headless only."
+    }
+  ],
+  "relationships": [
+    {
+      "target": "inventory",
+      "type": "information-exchange",
+      "rationale": "Units, tracking, identifiers and kit structures; stock stays with Inventory."
+    },
+    {
+      "target": "manufacturing",
+      "type": "information-exchange",
+      "rationale": "Pinned revisions and eBOM; design change proposals return."
+    },
+    {
+      "target": "quality",
+      "type": "information-exchange",
+      "rationale": "Specifications out; findings return as proposals."
+    },
+    {
+      "target": "marketplace",
+      "type": "information-exchange",
+      "rationale": "Matching, proposals and approved references."
+    },
+    {
+      "target": "order",
+      "type": "information-exchange",
+      "rationale": "Selection validation and pinned descriptors."
+    },
+    {
+      "target": "pricing",
+      "type": "information-exchange",
+      "rationale": "Item, unit and bundle facts; no amounts."
+    },
+    {
+      "target": "accounting",
+      "type": "information-exchange",
+      "rationale": "Historical descriptor references."
+    },
+    {
+      "target": "asset",
+      "type": "information-exchange",
+      "rationale": "Model references."
+    },
+    {
+      "target": "media",
+      "type": "information-exchange",
+      "rationale": "Media references owned by Product records."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Source-linked translation coordination."
+    },
+    {
+      "target": "publisher",
+      "type": "information-exchange",
+      "rationale": "Public facts and structured data."
+    },
+    {
+      "target": "warehouse",
+      "type": "information-exchange",
+      "rationale": "Identifiers, packaging and handling facts."
+    },
+    {
+      "target": "logistics",
+      "type": "information-exchange",
+      "rationale": "Dimensions, mass and handling facts."
+    },
+    {
+      "target": "shopping-basket",
+      "type": "information-exchange",
+      "rationale": "Selection validation and pinned references."
+    },
+    {
+      "target": "checkout",
+      "type": "information-exchange",
+      "rationale": "Selection validation and pinned references."
+    },
+    {
+      "target": "subscription",
+      "type": "information-exchange",
+      "rationale": "Product-backed offering references."
+    },
+    {
+      "target": "shop",
+      "type": "information-exchange",
+      "rationale": "Public catalogue facts."
+    },
+    {
+      "target": "reviews",
+      "type": "information-exchange",
+      "rationale": "Item identity, visibility and lifecycle."
+    },
+    {
+      "target": "billing",
+      "type": "information-exchange",
+      "rationale": "Historical descriptor references."
+    },
+    {
+      "target": "invoice",
+      "type": "information-exchange",
+      "rationale": "Historical descriptor references."
+    },
+    {
+      "target": "seo",
+      "type": "information-exchange",
+      "rationale": "Public structured data."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Contributes the discovery projection."
+    },
+    {
+      "target": "federation",
+      "type": "information-exchange",
+      "rationale": "Contributes approved publication snapshots."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Contributes the report source."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Contributes help resources."
+    },
+    {
+      "target": "metadata",
+      "type": "information-exchange",
+      "rationale": "Optional term assignments."
+    },
+    {
+      "target": "message-queue",
+      "type": "event-publication",
+      "rationale": "Committed product facts.",
+      "interface": "product-events"
+    }
+  ],
+  "governingDecisions": [
+    "ADR-0001",
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0004",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0010",
+    "ADR-0011",
+    "ADR-0012",
+    "ADR-0013",
+    "ADR-0016",
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0021",
+    "ADR-0022"
+  ],
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
+}
